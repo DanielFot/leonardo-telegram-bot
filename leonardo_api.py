@@ -1,5 +1,5 @@
+import os
 import time
-from io import BytesIO
 
 import requests
 
@@ -43,11 +43,7 @@ class LeonardoAPI:
         generation_id = self._start_generation(clean_prompt)
         image_url = self._wait_for_image_url(generation_id)
         image_bytes = self._download_image(image_url)
-
-        image_stream = BytesIO(image_bytes)
-        image_stream.name = filename
-        image_stream.seek(0)
-        return image_stream
+        return self._save_image(image_bytes, filename)
 
     def _start_generation(self, prompt):
         payload = {
@@ -104,3 +100,14 @@ class LeonardoAPI:
         response = requests.get(image_url, timeout=self.request_timeout)
         response.raise_for_status()
         return response.content
+
+    @staticmethod
+    def _save_image(image_bytes, filename):
+        directory = os.path.dirname(filename)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+
+        with open(filename, "wb") as file:
+            file.write(image_bytes)
+
+        return filename

@@ -1,6 +1,8 @@
 import os
 
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 TELEGRAM_BOT_TOKEN = os.getenv(
     "TELEGRAM_BOT_TOKEN",
     "123456:PASTE_YOUR_TELEGRAM_BOT_TOKEN_HERE",
@@ -19,3 +21,4 @@ IMAGE_HEIGHT = int(os.getenv("LEONARDO_IMAGE_HEIGHT", "512"))
 REQUEST_TIMEOUT_SECONDS = int(os.getenv("LEONARDO_REQUEST_TIMEOUT", "30"))
 POLL_INTERVAL_SECONDS = float(os.getenv("LEONARDO_POLL_INTERVAL", "2"))
 POLL_TIMEOUT_SECONDS = int(os.getenv("LEONARDO_POLL_TIMEOUT", "60"))
+GENERATED_IMAGES_DIR = os.path.join(BASE_DIR, "generated_images")

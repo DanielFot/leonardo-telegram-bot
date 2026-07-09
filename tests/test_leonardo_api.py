@@ -1,3 +1,5 @@
+import os
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -8,7 +10,7 @@ class LeonardoAPITestCase(unittest.TestCase):
     @patch("leonardo_api.time.sleep", return_value=None)
     @patch("leonardo_api.requests.get")
     @patch("leonardo_api.requests.post")
-    def test_generate_image_returns_stream(self, mock_post, mock_get, _mock_sleep):
+    def test_generate_image_saves_file(self, mock_post, mock_get, _mock_sleep):
         mock_post_response = MagicMock()
         mock_post_response.json.return_value = {
             "sdGenerationJob": {"generationId": "job-123"}
@@ -30,11 +32,15 @@ class LeonardoAPITestCase(unittest.TestCase):
 
         mock_get.side_effect = [mock_status_response, mock_download_response]
 
-        api = LeonardoAPI(api_key="key", model_id="model")
-        image_stream = api.generate_image("A cat in space")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            filename = os.path.join(temp_dir, "generated_image.jpg")
+            api = LeonardoAPI(api_key="key", model_id="model")
+            image_path = api.generate_image("A cat in space", filename=filename)
 
-        self.assertEqual(image_stream.read(), b"fake-image-bytes")
-        self.assertEqual(image_stream.name, "generated_image.jpg")
+            self.assertEqual(image_path, filename)
+            self.assertTrue(os.path.exists(image_path))
+            with open(image_path, "rb") as image_file:
+                self.assertEqual(image_file.read(), b"fake-image-bytes")
 
     @patch("leonardo_api.time.sleep", return_value=None)
     @patch("leonardo_api.requests.get")
